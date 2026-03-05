@@ -29,20 +29,31 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.pastelBlue, // Using pastel for background
-    borderRadius: theme.borderRadius.xl, // Pill shape
+    backgroundColor: '#F7F7F9',
+    borderRadius: theme.borderRadius.l,
     paddingHorizontal: theme.spacing.m,
-    paddingVertical: theme.spacing.s, // Adjust height
-    marginBottom: theme.spacing.m,
-    height: 48,
+    height: 56,
+    // Soft shadow for depth
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#EFEFEF',
   },
   icon: {
     marginRight: theme.spacing.s,
+    opacity: 0.5,
   },
   input: {
     flex: 1,
     height: '100%',
     fontSize: 16,
+    fontWeight: '500',
     color: theme.colors.text,
   },
 });

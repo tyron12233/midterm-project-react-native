@@ -57,12 +57,20 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.xl, // Very rounded
-    padding: theme.spacing.m,
-    marginBottom: theme.spacing.m,
-    ...theme.shadows.card,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderRadius: 20, // Even more rounded
+    padding: 20,
+    marginBottom: 16,
+    // iOS shadow
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    // Android elevation
+    elevation: 3,
+    // Removed border for cleaner look
   },
   header: {
     flexDirection: 'row',
@@ -85,24 +93,21 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   saveButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: theme.borderRadius.l,
-    borderWidth: 1,
-    borderColor: theme.colors.primary,
-    backgroundColor: 'transparent',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: '#F2F2F7', // Light gray background by default
   },
   saveButtonSaved: {
     backgroundColor: theme.colors.pastelGreen,
-    borderColor: theme.colors.success,
   },
   saveButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: theme.colors.primary,
+    color: theme.colors.textSecondary,
   },
   saveButtonTextSaved: {
-    color: theme.colors.success,
+    color: '#2E7D32', // Darker green text for contrast on pastel
   },
   detailRow: {
     flexDirection: 'row',

@@ -85,13 +85,29 @@ const JobFinderScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.content}>
-        <Text style={styles.headerTitle}>Find Your Dream Job</Text>
+      <View style={styles.heroContainer}>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.greetingText}>Hello, Candidate 👋</Text>
+            <Text style={styles.heroTitle}>Find your{"\n"}perfect job</Text>
+          </View>
+          {/* Avatar Placeholder */}
+          <View style={styles.avatar}>
+             <Text style={styles.avatarText}>JD</Text>
+          </View>
+        </View>
         
         <SearchBar 
           value={searchQuery} 
           onChangeText={handleSearch} 
         />
+      </View>
+
+      <View style={styles.content}>
+        <View style={styles.sectionHeader}>
+           <Text style={styles.sectionTitle}>Recent Jobs</Text>
+           <Text style={styles.resultCount}>{filteredJobs.length} Found</Text>
+        </View>
 
         {loading ? (
           <View style={styles.center}>
@@ -120,18 +136,81 @@ const JobFinderScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: '#FAFAFA', // Lighter background for the whole screen
+  },
+  heroContainer: {
+    paddingHorizontal: theme.spacing.l,
+    paddingTop: theme.spacing.m,
+    paddingBottom: theme.spacing.l,
+    backgroundColor: '#fff',
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 10,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 5,
+    zIndex: 1,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: theme.spacing.l,
+  },
+  greetingText: {
+    fontSize: 16,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
+    fontWeight: '500',
+  },
+  heroTitle: {
+    fontSize: 34,
+    fontWeight: '800',
+    color: theme.colors.text,
+    lineHeight: 40,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: theme.colors.pastelBlue,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    color: theme.colors.primary,
+    fontWeight: 'bold',
+    fontSize: 18,
   },
   content: {
     flex: 1,
-    paddingHorizontal: theme.spacing.m,
+    paddingHorizontal: theme.spacing.l,
+    marginTop: theme.spacing.l,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.m,
+    paddingHorizontal: theme.spacing.xs,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
     color: theme.colors.text,
-    marginTop: theme.spacing.m,
-    marginBottom: theme.spacing.l,
+  },
+  resultCount: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    backgroundColor: theme.colors.pastelPurple,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   listContent: {
     paddingBottom: theme.spacing.xl,
@@ -151,5 +230,6 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 });
+
 
 export default JobFinderScreen;
