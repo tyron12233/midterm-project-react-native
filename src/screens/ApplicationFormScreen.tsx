@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Modal,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -35,34 +34,49 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
   const [contactNumber, setContactNumber] = useState("");
   const [reason, setReason] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleSubmit = () => {
-    if (
-      !name.trim() ||
-      !email.trim() ||
-      !contactNumber.trim() ||
-      !reason.trim()
-    ) {
-      Alert.alert(
-        "Missing Fields",
-        "Please fill in all fields before submitting.",
-      );
-      return;
+  const validate = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!name.trim()) {
+      newErrors.name = "Name is required";
     }
 
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = "Enter a valid email address";
+    }
+
+    if (!contactNumber.trim()) {
+      newErrors.contactNumber = "Contact number is required";
+    } else if (!/^[\d\s\-+()]{7,}$/.test(contactNumber.trim())) {
+      newErrors.contactNumber = "Enter a valid phone number";
+    }
+
+    if (!reason.trim()) {
+      newErrors.reason = "This field is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = () => {
+    if (!validate()) return;
     setShowSuccess(true);
   };
 
   const handleDismissSuccess = () => {
-    // Clear form
     setName("");
     setEmail("");
     setContactNumber("");
     setReason("");
+    setErrors({});
     setShowSuccess(false);
 
     if (from === "SavedJobs") {
-      // Navigate back to Job Finder tab
       setCurrentTab("JobFinder");
     }
     onClose();
@@ -70,6 +84,21 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
 
   const handleClose = () => {
     onClose();
+  };
+
+  const updateField = (
+    field: string,
+    setter: (v: string) => void,
+    value: string,
+  ) => {
+    setter(value);
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
   };
 
   return (
@@ -102,52 +131,62 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           <View style={styles.formGroup}>
             <Text style={styles.label}>Name</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.name && styles.inputError]}
               value={name}
-              onChangeText={setName}
+              onChangeText={(v) => updateField("name", setName, v)}
               placeholder="Your full name"
               placeholderTextColor={theme.colors.textSecondary}
               autoCapitalize="words"
             />
+            {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.label}>Email</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.email && styles.inputError]}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => updateField("email", setEmail, v)}
               placeholder="your@email.com"
               placeholderTextColor={theme.colors.textSecondary}
               keyboardType="email-address"
               autoCapitalize="none"
             />
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            )}
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.label}>Contact Number</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.contactNumber && styles.inputError]}
               value={contactNumber}
-              onChangeText={setContactNumber}
+              onChangeText={(v) => updateField("contactNumber", setContactNumber, v)}
               placeholder="Your contact number"
               placeholderTextColor={theme.colors.textSecondary}
               keyboardType="phone-pad"
             />
+            {errors.contactNumber && (
+              <Text style={styles.errorText}>{errors.contactNumber}</Text>
+            )}
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.label}>Why should we hire you?</Text>
             <TextInput
-              style={[styles.input, styles.textArea]}
+              style={[styles.input, styles.textArea, errors.reason && styles.inputError]}
               value={reason}
-              onChangeText={setReason}
+              onChangeText={(v) => updateField("reason", setReason, v)}
               placeholder="Tell us why you're a great fit..."
               placeholderTextColor={theme.colors.textSecondary}
               multiline
               numberOfLines={5}
               textAlignVertical="top"
             />
+            {errors.reason && (
+              <Text style={styles.errorText}>{errors.reason}</Text>
+            )}
           </View>
 
           <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
@@ -252,6 +291,15 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     borderWidth: 1,
     borderColor: "#E5E5EA",
+  },
+  inputError: {
+    borderColor: theme.colors.danger,
+  },
+  errorText: {
+    color: theme.colors.danger,
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
   },
   textArea: {
     minHeight: 120,

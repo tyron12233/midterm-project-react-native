@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,53 +22,69 @@ const SavedJobsScreen: React.FC = () => {
     openApplicationForm({ job, from: "SavedJobs" });
   };
 
+  const handleRemove = (job: Job) => {
+    Alert.alert(
+      "Remove Job",
+      `Remove "${job.title}" from your saved jobs?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: () => removeJob(job.id),
+        },
+      ],
+    );
+  };
+
   const renderItem = ({ item }: { item: Job }) => (
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.titleContainer}>
-            <Text style={styles.title} numberOfLines={2}>
-              {item.title}
-            </Text>
-            <Text style={styles.company}>{item.companyName}</Text>
-          </View>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Ionicons
-            name="location-outline"
-            size={16}
-            color={theme.colors.textSecondary}
-          />
-          <Text style={styles.detailText}>{item.location || "Remote"}</Text>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Ionicons
-            name="cash-outline"
-            size={16}
-            color={theme.colors.textSecondary}
-          />
-          <Text style={styles.detailText}>
-            {item.salary || "Salary not disclosed"}
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <View style={styles.titleContainer}>
+          <Text style={styles.title} numberOfLines={2}>
+            {item.title}
           </Text>
+          <Text style={styles.company}>{item.companyName}</Text>
         </View>
-
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.removeButton}
-            onPress={() => removeJob(item.id)}
-          >
-            <Text style={styles.removeText}>Remove</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.applyButton}
-            onPress={() => handleApply(item)}
-          >
-            <Text style={styles.applyText}>Apply</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          onPress={() => handleRemove(item)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.removeIconButton}
+        >
+          <Ionicons name="close-circle" size={22} color="#C7C7CC" />
+        </TouchableOpacity>
       </View>
+
+      <View style={styles.detailRow}>
+        <Ionicons
+          name="location-outline"
+          size={15}
+          color={theme.colors.textSecondary}
+        />
+        <Text style={styles.detailText}>{item.location || "Remote"}</Text>
+      </View>
+
+      <View style={styles.detailRow}>
+        <Ionicons
+          name="cash-outline"
+          size={15}
+          color={theme.colors.textSecondary}
+        />
+        <Text style={styles.detailText}>
+          {item.salary || "Salary not disclosed"}
+        </Text>
+      </View>
+
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={styles.applyButton}
+          onPress={() => handleApply(item)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.applyText}>Apply Now</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 
   return (
@@ -153,66 +170,61 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.card,
     borderRadius: 16,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: "#F2F2F7",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 1,
+    borderWidth: 0.5,
+    borderColor: "#E5E5EA",
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: theme.spacing.s,
   },
   titleContainer: {
     flex: 1,
+    marginRight: theme.spacing.s,
   },
   title: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "600",
     color: theme.colors.text,
-    marginBottom: 4,
+    marginBottom: 3,
+    letterSpacing: -0.2,
   },
   company: {
     fontSize: 14,
     color: theme.colors.textSecondary,
     fontWeight: "500",
   },
+  removeIconButton: {
+    padding: 4,
+    marginTop: -2,
+  },
   detailRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: theme.spacing.xs,
+    marginBottom: 3,
   },
   detailText: {
-    marginLeft: theme.spacing.xs,
+    marginLeft: 6,
     color: theme.colors.textSecondary,
-    fontSize: 14,
+    fontSize: 13,
   },
   actionRow: {
-    marginTop: theme.spacing.m,
+    marginTop: 14,
     flexDirection: "row",
     justifyContent: "flex-end",
-    gap: 10,
-  },
-  removeButton: {
-    paddingVertical: theme.spacing.s,
-    paddingHorizontal: theme.spacing.l,
-    borderRadius: theme.borderRadius.l,
-    backgroundColor: "#F2F2F7",
-  },
-  removeText: {
-    color: theme.colors.danger,
-    fontWeight: "600",
-    fontSize: 14,
   },
   applyButton: {
     backgroundColor: theme.colors.primary,
-    paddingVertical: theme.spacing.s,
-    paddingHorizontal: theme.spacing.l,
-    borderRadius: theme.borderRadius.l,
+    paddingVertical: 9,
+    paddingHorizontal: 20,
+    borderRadius: 20,
   },
   applyText: {
     color: "#fff",

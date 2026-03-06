@@ -1,5 +1,12 @@
-import React from "react";
-import { View, TouchableOpacity, Text, StyleSheet, Modal } from "react-native";
+import React, { useRef, useEffect } from "react";
+import {
+  View,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Modal,
+  Animated,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import JobFinderScreen from "../screens/JobFinderScreen";
 import SavedJobsScreen from "../screens/SavedJobsScreen";
@@ -11,23 +18,51 @@ const AppNavigator = () => {
   const { currentTab, setCurrentTab, modalParams, closeApplicationForm } =
     useNavigation();
   const { savedJobs } = useSavedJobs();
+  const fadeJobs = useRef(new Animated.Value(1)).current;
+  const fadeSaved = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const isJobs = currentTab === "JobFinder";
+    Animated.parallel([
+      Animated.timing(fadeJobs, {
+        toValue: isJobs ? 1 : 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeSaved, {
+        toValue: isJobs ? 0 : 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [currentTab]);
 
   return (
     <View style={styles.container}>
-      {/* Screen content */}
-      <View style={styles.content}>
-        {currentTab === "JobFinder" ? <JobFinderScreen /> : <SavedJobsScreen />}
-      </View>
+      {/* Both screens always mounted — hidden via opacity + pointerEvents */}
+      <Animated.View
+        style={[styles.screen, { opacity: fadeJobs }]}
+        pointerEvents={currentTab === "JobFinder" ? "auto" : "none"}
+      >
+        <JobFinderScreen />
+      </Animated.View>
+      <Animated.View
+        style={[styles.screen, { opacity: fadeSaved }]}
+        pointerEvents={currentTab === "SavedJobs" ? "auto" : "none"}
+      >
+        <SavedJobsScreen />
+      </Animated.View>
 
       {/* Bottom tab bar */}
       <View style={styles.tabBar}>
         <TouchableOpacity
           style={styles.tab}
           onPress={() => setCurrentTab("JobFinder")}
+          activeOpacity={0.6}
         >
           <Ionicons
-            name="briefcase-outline"
-            size={24}
+            name={currentTab === "JobFinder" ? "briefcase" : "briefcase-outline"}
+            size={22}
             color={currentTab === "JobFinder" ? "#007AFF" : "#8E8E93"}
           />
           <Text
@@ -43,11 +78,12 @@ const AppNavigator = () => {
         <TouchableOpacity
           style={styles.tab}
           onPress={() => setCurrentTab("SavedJobs")}
+          activeOpacity={0.6}
         >
           <View>
             <Ionicons
-              name="bookmark-outline"
-              size={24}
+              name={currentTab === "SavedJobs" ? "bookmark" : "bookmark-outline"}
+              size={22}
               color={currentTab === "SavedJobs" ? "#007AFF" : "#8E8E93"}
             />
             {savedJobs.length > 0 && (
@@ -89,32 +125,39 @@ const AppNavigator = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#FAFAFA",
   },
-  content: {
-    flex: 1,
+  screen: {
+    ...StyleSheet.absoluteFillObject,
+    bottom: 56,
   },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FBFBFB",
     borderTopColor: "#E5E5EA",
     borderTopWidth: 0.5,
-    paddingBottom: 20,
-    paddingTop: 8,
+    paddingBottom: 22,
+    paddingTop: 6,
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
   tab: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingTop: 2,
   },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "600",
     marginTop: 2,
   },
   badge: {
     position: "absolute",
     top: -4,
-    right: -10,
+    right: -12,
     backgroundColor: "#FF3B30",
     borderRadius: 9,
     minWidth: 18,
