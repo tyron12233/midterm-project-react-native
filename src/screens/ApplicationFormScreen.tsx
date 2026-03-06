@@ -117,7 +117,7 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Apply</Text>
+          <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Quick Apply</Text>
           <View style={styles.closeButton} />
         </View>
 
@@ -130,6 +130,28 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           <View style={[styles.jobInfo, { borderBottomColor: theme.colors.border }]}>
             <Text style={[styles.jobTitle, { color: theme.colors.text }]}>{job.title}</Text>
             <Text style={[styles.jobCompany, { color: theme.colors.textSecondary }]}>{job.companyName}</Text>
+          </View>
+
+          <View
+            style={[
+              styles.jobDescriptionPanel,
+              {
+                backgroundColor: theme.colors.searchBar,
+                borderColor: theme.colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.panelTitle, { color: theme.colors.text }]}>About this role</Text>
+            <Text
+              style={[
+                styles.panelText,
+                { color: theme.colors.textSecondary },
+              ]}
+              numberOfLines={5}
+            >
+              {(job.description || "").trim() ||
+                "No description was provided by the posting, but you can still proceed with your application."}
+            </Text>
           </View>
 
           {/* Form */}
@@ -316,6 +338,22 @@ const styles = StyleSheet.create({
   jobCompany: {
     fontSize: 15,
     fontWeight: "500",
+  },
+  jobDescriptionPanel: {
+    borderRadius: 14,
+    borderWidth: 0.5,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginBottom: theme.spacing.l,
+  },
+  panelTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  panelText: {
+    fontSize: 13,
+    lineHeight: 19,
   },
   formGroup: {
     marginBottom: theme.spacing.m,

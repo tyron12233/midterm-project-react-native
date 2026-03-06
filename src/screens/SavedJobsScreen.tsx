@@ -95,6 +95,21 @@ const SavedJobsScreen: React.FC = () => {
         </Text>
       </View>
 
+      <View
+        style={[
+          styles.descriptionBox,
+          { backgroundColor: theme.colors.searchBar },
+        ]}
+      >
+        <Text
+          style={[styles.descriptionText, { color: theme.colors.textSecondary }]}
+          numberOfLines={3}
+        >
+          {(item.description || "").trim() ||
+            "Saved role with details ready for your next application."}
+        </Text>
+      </View>
+
       <View style={styles.actionRow}>
         <TouchableOpacity
           style={[
@@ -251,6 +266,16 @@ const styles = StyleSheet.create({
   detailText: {
     marginLeft: 6,
     fontSize: 13,
+  },
+  descriptionBox: {
+    marginTop: 10,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  descriptionText: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   actionRow: {
     marginTop: 14,

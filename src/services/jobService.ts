@@ -4,6 +4,8 @@ import { Job } from '../types/job';
 
 const API_URL = 'https://empllo.com/api/v1';
 
+const stripHtml = (value: string) => value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
 export const fetchJobs = async (): Promise<Job[]> => {
   try {
     // Adding a timeout to fail fast if network issues
@@ -35,7 +37,13 @@ export const fetchJobs = async (): Promise<Job[]> => {
       companyName: job.company_name || job.companyName || 'Unknown Company', // Handling potential snake_case or camelCase
       location: job.location || job.job_location || 'Remote',
       salary: job.salary || job.salary_range || 'Not disclosed',
-      description: job.description || '',
+      description: stripHtml(
+        job.description ||
+          job.job_description ||
+          job.short_description ||
+          job.summary ||
+          '',
+      ),
       jobUrl: job.url || job.job_url || '',
       // Add other relevant fields
     }));

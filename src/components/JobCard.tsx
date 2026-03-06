@@ -20,6 +20,8 @@ interface JobCardProps {
 const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
   const { theme } = useTheme();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const previewDescription =
+    (job.description || "").trim() || "Great opportunity with strong growth and impact.";
 
   const handleSavePress = () => {
     Animated.sequence([
@@ -102,6 +104,20 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
         </Text>
       </View>
 
+      <View
+        style={[
+          styles.descriptionBox,
+          { backgroundColor: theme.colors.searchBar },
+        ]}
+      >
+        <Text
+          style={[styles.descriptionText, { color: theme.colors.textSecondary }]}
+          numberOfLines={3}
+        >
+          {previewDescription}
+        </Text>
+      </View>
+
       <View style={styles.actionContainer}>
         <TouchableOpacity
           style={[
@@ -162,6 +178,16 @@ const styles = StyleSheet.create({
   detailText: {
     marginLeft: 6,
     fontSize: 13,
+  },
+  descriptionBox: {
+    marginTop: 10,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  descriptionText: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   actionContainer: {
     marginTop: 14,

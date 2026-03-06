@@ -83,9 +83,19 @@ const JobFinderScreen: React.FC = () => {
         ]}
       >
         <View style={styles.headerRow}>
-          <Text style={[styles.heroTitle, { color: theme.colors.text }]}>
-            Jobs
-          </Text>
+          <View>
+            <Text style={[styles.heroTitle, { color: theme.colors.text }]}> 
+              Discover
+            </Text>
+            <Text
+              style={[
+                styles.heroSubtitle,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              Handpicked roles for your next move
+            </Text>
+          </View>
           <TouchableOpacity
             onPress={toggleTheme}
             style={[
@@ -184,6 +194,11 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: "800",
     letterSpacing: -0.8,
+  },
+  heroSubtitle: {
+    fontSize: 13,
+    fontWeight: "500",
+    marginTop: 2,
   },
   themeToggle: {
     width: 36,
