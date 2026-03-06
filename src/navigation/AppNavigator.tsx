@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  Modal,
   Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -147,33 +146,21 @@ const AppNavigator = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Application form modal */}
-      <Modal
-        visible={selectedJob !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={closeJobDetails}
-      >
-        {selectedJob && (
+      {selectedJob && (
+        <View style={[styles.overlayScreen, { backgroundColor: theme.colors.surface }]}>
           <JobDetailScreen job={selectedJob} onClose={closeJobDetails} />
-        )}
-      </Modal>
+        </View>
+      )}
 
-      {/* Application form modal */}
-      <Modal
-        visible={modalParams !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={closeApplicationForm}
-      >
-        {modalParams && (
+      {modalParams && (
+        <View style={[styles.overlayScreen, { backgroundColor: theme.colors.surface }]}>
           <ApplicationFormScreen
             job={modalParams.job}
             from={modalParams.from}
             onClose={closeApplicationForm}
           />
-        )}
-      </Modal>
+        </View>
+      )}
     </View>
   );
 };
@@ -185,6 +172,10 @@ const styles = StyleSheet.create({
   screen: {
     ...StyleSheet.absoluteFillObject,
     bottom: 56,
+  },
+  overlayScreen: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 50,
   },
   tabBar: {
     flexDirection: "row",

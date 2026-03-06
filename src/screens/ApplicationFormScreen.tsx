@@ -8,7 +8,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -260,8 +259,7 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Success Modal */}
-      <Modal visible={showSuccess} transparent animationType="fade">
+      {showSuccess && (
         <View style={[styles.modalOverlay, { backgroundColor: theme.colors.modalOverlay }]}>
           <View style={[styles.modalContent, { backgroundColor: theme.colors.modalBackground }]}>
             <View style={styles.successIcon}>
@@ -289,7 +287,7 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+      )}
     </SafeAreaView>
   );
 };
@@ -395,7 +393,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   modalOverlay: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: theme.spacing.l,
