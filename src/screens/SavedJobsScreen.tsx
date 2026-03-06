@@ -8,21 +8,17 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/AppNavigator";
 import { useSavedJobs } from "../context/SavedJobsContext";
+import { useNavigation } from "../context/NavigationContext";
 import { Job } from "../types/job";
 import { theme } from "../styles/theme";
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-
 const SavedJobsScreen: React.FC = () => {
   const { savedJobs, removeJob } = useSavedJobs();
-  const navigation = useNavigation<NavigationProp>();
+  const { openApplicationForm } = useNavigation();
 
   const handleApply = (job: Job) => {
-    navigation.navigate("ApplicationForm", { job, from: "SavedJobs" });
+    openApplicationForm({ job, from: "SavedJobs" });
   };
 
   const renderItem = ({ item }: { item: Job }) => (

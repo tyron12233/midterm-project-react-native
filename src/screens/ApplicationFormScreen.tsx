@@ -12,22 +12,23 @@ import {
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
-import { RootStackParamList } from "../navigation/AppNavigator";
+import { Job } from "../types/job";
+import { useNavigation } from "../context/NavigationContext";
 import { theme } from "../styles/theme";
 
-type ApplicationFormRouteProp = RouteProp<
-  RootStackParamList,
-  "ApplicationForm"
->;
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+interface ApplicationFormScreenProps {
+  job: Job;
+  from?: "JobFinder" | "SavedJobs";
+  onClose: () => void;
+}
 
-const ApplicationFormScreen: React.FC = () => {
-  const route = useRoute<ApplicationFormRouteProp>();
-  const navigation = useNavigation<NavigationProp>();
-  const { job, from } = route.params;
+const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
+  job,
+  from,
+  onClose,
+}) => {
+  const { setCurrentTab } = useNavigation();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,14 +63,13 @@ const ApplicationFormScreen: React.FC = () => {
 
     if (from === "SavedJobs") {
       // Navigate back to Job Finder tab
-      navigation.navigate("Tabs");
-    } else {
-      navigation.goBack();
+      setCurrentTab("JobFinder");
     }
+    onClose();
   };
 
   const handleClose = () => {
-    navigation.goBack();
+    onClose();
   };
 
   return (

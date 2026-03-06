@@ -12,12 +12,8 @@ import { fetchJobs } from "../services/jobService";
 import JobCard from "../components/JobCard";
 import SearchBar from "../components/SearchBar";
 import { theme } from "../styles/theme";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/AppNavigator";
 import { useSavedJobs } from "../context/SavedJobsContext";
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+import { useNavigation } from "../context/NavigationContext";
 
 const JobFinderScreen: React.FC = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -26,7 +22,7 @@ const JobFinderScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const { savedJobIds, toggleSaveJob } = useSavedJobs();
-  const navigation = useNavigation<NavigationProp>();
+  const { openApplicationForm } = useNavigation();
 
   useEffect(() => {
     loadJobs();
@@ -60,7 +56,7 @@ const JobFinderScreen: React.FC = () => {
   };
 
   const handleApply = (job: Job) => {
-    navigation.navigate("ApplicationForm", { job, from: "JobFinder" });
+    openApplicationForm({ job, from: "JobFinder" });
   };
 
   const renderItem = ({ item }: { item: Job }) => (
