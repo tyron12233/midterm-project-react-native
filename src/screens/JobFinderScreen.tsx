@@ -24,7 +24,7 @@ const JobFinderScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const { savedJobIds, toggleSaveJob } = useSavedJobs();
-  const { openApplicationForm } = useNavigation();
+  const { openApplicationForm, openJobDetails } = useNavigation();
   const { isDark, toggleTheme, theme } = useTheme();
 
   useEffect(() => {
@@ -66,6 +66,7 @@ const JobFinderScreen: React.FC = () => {
     <JobCard
       job={item}
       isSaved={savedJobIds.has(item.id)}
+      onPress={() => openJobDetails(item)}
       onSave={() => handleSave(item)}
       onApply={() => handleApply(item)}
     />

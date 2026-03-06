@@ -14,6 +14,9 @@ interface NavigationContextType {
   modalParams: ApplicationFormParams | null;
   openApplicationForm: (params: ApplicationFormParams) => void;
   closeApplicationForm: () => void;
+  selectedJob: Job | null;
+  openJobDetails: (job: Job) => void;
+  closeJobDetails: () => void;
 }
 
 const NavigationContext = createContext<NavigationContextType | undefined>(
@@ -27,6 +30,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({
   const [modalParams, setModalParams] = useState<ApplicationFormParams | null>(
     null,
   );
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   const openApplicationForm = useCallback((params: ApplicationFormParams) => {
     setModalParams(params);
@@ -34,6 +38,14 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const closeApplicationForm = useCallback(() => {
     setModalParams(null);
+  }, []);
+
+  const openJobDetails = useCallback((job: Job) => {
+    setSelectedJob(job);
+  }, []);
+
+  const closeJobDetails = useCallback(() => {
+    setSelectedJob(null);
   }, []);
 
   return (
@@ -44,6 +56,9 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({
         modalParams,
         openApplicationForm,
         closeApplicationForm,
+        selectedJob,
+        openJobDetails,
+        closeJobDetails,
       }}
     >
       {children}

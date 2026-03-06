@@ -15,9 +15,16 @@ interface JobCardProps {
   isSaved: boolean;
   onSave: () => void;
   onApply: () => void;
+  onPress?: () => void;
 }
 
-const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
+const JobCard: React.FC<JobCardProps> = ({
+  job,
+  isSaved,
+  onSave,
+  onApply,
+  onPress,
+}) => {
   const { theme } = useTheme();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   const previewDescription =
@@ -40,7 +47,9 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
   };
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.88}
+      onPress={onPress}
       style={[
         styles.card,
         {
@@ -130,7 +139,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
           <Text style={styles.applyText}>Apply Now</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

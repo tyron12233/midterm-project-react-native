@@ -11,13 +11,20 @@ import { Ionicons } from "@expo/vector-icons";
 import JobFinderScreen from "../screens/JobFinderScreen";
 import SavedJobsScreen from "../screens/SavedJobsScreen";
 import ApplicationFormScreen from "../screens/ApplicationFormScreen";
+import JobDetailScreen from "../screens/JobDetailScreen";
 import { useSavedJobs } from "../context/SavedJobsContext";
 import { useNavigation } from "../context/NavigationContext";
 import { useTheme } from "../context/ThemeContext";
 
 const AppNavigator = () => {
-  const { currentTab, setCurrentTab, modalParams, closeApplicationForm } =
-    useNavigation();
+  const {
+    currentTab,
+    setCurrentTab,
+    modalParams,
+    closeApplicationForm,
+    selectedJob,
+    closeJobDetails,
+  } = useNavigation();
   const { savedJobs } = useSavedJobs();
   const { theme } = useTheme();
   const fadeJobs = useRef(new Animated.Value(1)).current;
@@ -139,6 +146,18 @@ const AppNavigator = () => {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Application form modal */}
+      <Modal
+        visible={selectedJob !== null}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={closeJobDetails}
+      >
+        {selectedJob && (
+          <JobDetailScreen job={selectedJob} onClose={closeJobDetails} />
+        )}
+      </Modal>
 
       {/* Application form modal */}
       <Modal

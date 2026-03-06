@@ -16,7 +16,7 @@ import { Job } from "../types/job";
 
 const SavedJobsScreen: React.FC = () => {
   const { savedJobs, removeJob } = useSavedJobs();
-  const { openApplicationForm } = useNavigation();
+  const { openApplicationForm, openJobDetails } = useNavigation();
   const { theme } = useTheme();
 
   const handleApply = (job: Job) => {
@@ -35,7 +35,9 @@ const SavedJobsScreen: React.FC = () => {
   };
 
   const renderItem = ({ item }: { item: Job }) => (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.88}
+      onPress={() => openJobDetails(item)}
       style={[
         styles.card,
         {
@@ -122,7 +124,7 @@ const SavedJobsScreen: React.FC = () => {
           <Text style={styles.applyText}>Apply Now</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
