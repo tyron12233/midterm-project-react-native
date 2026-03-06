@@ -21,7 +21,7 @@ interface JobDetailScreenProps {
 
 const JobDetailScreen: React.FC<JobDetailScreenProps> = ({ job, onClose }) => {
   const { theme } = useTheme();
-  const { currentTab, openApplicationForm } = useNavigation();
+  const { currentTab, openApplicationFormAfterDetailsClose } = useNavigation();
   const { isJobSaved, toggleSaveJob } = useSavedJobs();
 
   const saved = isJobSaved(job.id);
@@ -84,8 +84,7 @@ const JobDetailScreen: React.FC<JobDetailScreenProps> = ({ job, onClose }) => {
         <TouchableOpacity
           style={[styles.applyButton, { backgroundColor: theme.colors.primary }]}
           onPress={() => {
-            onClose();
-            openApplicationForm({
+            openApplicationFormAfterDetailsClose({
               job,
               from: currentTab === "SavedJobs" ? "SavedJobs" : "JobFinder",
             });
