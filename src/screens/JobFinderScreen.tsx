@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   StyleSheet,
   Text,
   ActivityIndicator,
-  Animated,
   FlatList,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,40 +18,6 @@ import { RootStackParamList } from "../navigation/AppNavigator";
 import { useSavedJobs } from "../context/SavedJobsContext";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-
-const FadeInItem = ({
-  index,
-  children,
-}: {
-  index: number;
-  children: React.ReactNode;
-}) => {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(20)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 400,
-        delay: index * 80,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 400,
-        delay: index * 80,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
-  return (
-    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
-      {children}
-    </Animated.View>
-  );
-};
 
 const JobFinderScreen: React.FC = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -98,15 +63,13 @@ const JobFinderScreen: React.FC = () => {
     navigation.navigate("ApplicationForm", { job, from: "JobFinder" });
   };
 
-  const renderItem = ({ item, index }: { item: Job; index: number }) => (
-    <FadeInItem index={index}>
-      <JobCard
-        job={item}
-        isSaved={savedJobIds.has(item.id)}
-        onSave={() => handleSave(item)}
-        onApply={() => handleApply(item)}
-      />
-    </FadeInItem>
+  const renderItem = ({ item }: { item: Job }) => (
+    <JobCard
+      job={item}
+      isSaved={savedJobIds.has(item.id)}
+      onSave={() => handleSave(item)}
+      onApply={() => handleApply(item)}
+    />
   );
 
   return (

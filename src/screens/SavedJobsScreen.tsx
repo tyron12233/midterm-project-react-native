@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,42 +25,7 @@ const SavedJobsScreen: React.FC = () => {
     navigation.navigate("ApplicationForm", { job, from: "SavedJobs" });
   };
 
-  const FadeInItem = ({
-    index,
-    children,
-  }: {
-    index: number;
-    children: React.ReactNode;
-  }) => {
-    const opacity = useRef(new Animated.Value(0)).current;
-    const translateY = useRef(new Animated.Value(20)).current;
-
-    useEffect(() => {
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 400,
-          delay: index * 80,
-          useNativeDriver: true,
-        }),
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 400,
-          delay: index * 80,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }, []);
-
-    return (
-      <Animated.View style={{ opacity, transform: [{ translateY }] }}>
-        {children}
-      </Animated.View>
-    );
-  };
-
-  const renderItem = ({ item, index }: { item: Job; index: number }) => (
-    <FadeInItem index={index}>
+  const renderItem = ({ item }: { item: Job }) => (
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.titleContainer}>
@@ -108,7 +72,6 @@ const SavedJobsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </FadeInItem>
   );
 
   return (
