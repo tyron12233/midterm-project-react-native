@@ -57,20 +57,21 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.card,
-    borderRadius: 20, // Even more rounded
-    padding: 20,
+    borderRadius: 16, // Standard iOS large radius
+    padding: 16,
     marginBottom: 16,
-    // iOS shadow
+    // App Store style shadow: defined but soft
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,
     },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
     // Android elevation
-    elevation: 3,
-    // Removed border for cleaner look
+    elevation: 2,
+    borderWidth: 1, // Adding a very faint border for better definition on white bg
+    borderColor: '#F2F2F7', 
   },
   header: {
     flexDirection: 'row',

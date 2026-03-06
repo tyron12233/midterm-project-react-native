@@ -5,8 +5,9 @@ import { Job } from '../types/job';
 
 // Empllo API doesn't support CORS requests from browsers (localhost), so we use a proxy for web development.
 const BASE_URL = 'https://empllo.com/api/v1';
+// trying a faster proxy
 const API_URL = Platform.OS === 'web' 
-  ? `https://api.allorigins.win/raw?url=${encodeURIComponent(BASE_URL)}` 
+  ? `https://corsproxy.io/?${encodeURIComponent(BASE_URL)}` 
   : BASE_URL;
 
 export const fetchJobs = async (): Promise<Job[]> => {

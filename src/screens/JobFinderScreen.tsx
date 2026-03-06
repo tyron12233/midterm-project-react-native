@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { View, FlatList, StyleSheet, Text, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Text, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedScrollHandler, 
+  useAnimatedStyle, 
+  interpolate, 
+  Extrapolation,
+  withDelay,
+  withTiming,
+  FadeInDown
+} from 'react-native-reanimated';
 import { Job } from '../types/job';
 import { fetchJobs } from '../services/jobService';
 import JobCard from '../components/JobCard';
@@ -26,6 +36,7 @@ const JobFinderScreen: React.FC = () => {
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
 
   const navigation = useNavigation<NavigationProp>();
+  const scrollY = useSharedValue(0);
 
   useEffect(() => {
     loadJobs();
@@ -57,10 +68,6 @@ const JobFinderScreen: React.FC = () => {
     setSavedJobIds(prev => {
       const newSet = new Set(prev);
       if (newSet.has(jobId)) {
-        // Requirement says: "If this is clicked, change the text to 'Saved'. Only one of each job can be added... There must not be a duplicate."
-        // Usually toggle, but if requirements imply one-way or unique constraints, a Set handles uniqueness naturally.
-        // If I click again, does it unsave? "change text to Saved" implies state change.
-        // I'll assume toggle behavior for better UX, but enforce uniqueness via Set.
         newSet.delete(jobId);
       } else {
         newSet.add(jobId);
@@ -74,53 +81,104 @@ const JobFinderScreen: React.FC = () => {
     navigation.navigate('ApplicationForm', { job });
   };
 
-  const renderItem = ({ item }: { item: Job }) => (
-    <JobCard
-      job={item}
-      isSaved={savedJobIds.has(item.id)}
-      onSave={() => handleSave(item.id)}
-      onApply={() => handleApply(item)}
-    />
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  const headerStyle = useAnimatedStyle(() => {
+    const titleScale = interpolate(
+      scrollY.value,
+      [0, 50],
+      [1, 0.9], // Slightly shrink title
+      Extrapolation.CLAMP
+    );
+    
+    const titleTranslateY = interpolate(
+        scrollY.value,
+        [0, 50],
+        [0, -5],
+        Extrapolation.CLAMP
+    );
+
+    return {
+      transform: [
+          { scale: titleScale },
+          { translateY: titleTranslateY }
+      ],
+      opacity: interpolate(scrollY.value, [0, 80], [1, 0.8], Extrapolation.CLAMP),
+    };
+  });
+  
+  const searchBarStyle = useAnimatedStyle(() => {
+      const translateY = interpolate(
+          scrollY.value,
+          [0, 100],
+          [0, -10],
+          Extrapolation.CLAMP
+      );
+      
+      return {
+          transform: [{ translateY }],
+      };
+  });
+
+  const renderItem = ({ item, index }: { item: Job, index: number }) => (
+    <Animated.View 
+      entering={FadeInDown.delay(index * 100).duration(600).springify()}
+    >
+      <JobCard
+        job={item}
+        isSaved={savedJobIds.has(item.id)}
+        onSave={() => handleSave(item.id)}
+        onApply={() => handleApply(item)}
+      />
+    </Animated.View>
   );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.heroContainer}>
+      <Animated.View style={[styles.heroContainer, headerStyle]}>
         <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.greetingText}>Hello, Candidate 👋</Text>
-            <Text style={styles.heroTitle}>Find your{"\n"}perfect job</Text>
-          </View>
-          {/* Avatar Placeholder */}
+          <Text style={styles.heroTitle}>Jobs</Text>
+          {/* Minimal Avatar */}
           <View style={styles.avatar}>
              <Text style={styles.avatarText}>JD</Text>
           </View>
         </View>
         
-        <SearchBar 
-          value={searchQuery} 
-          onChangeText={handleSearch} 
-        />
-      </View>
+        <Animated.View style={searchBarStyle}>
+            <SearchBar 
+            value={searchQuery} 
+            onChangeText={handleSearch} 
+            />
+        </Animated.View>
+      </Animated.View>
 
       <View style={styles.content}>
-        <View style={styles.sectionHeader}>
-           <Text style={styles.sectionTitle}>Recent Jobs</Text>
-           <Text style={styles.resultCount}>{filteredJobs.length} Found</Text>
-        </View>
-
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={theme.colors.primary} />
             <Text style={styles.loadingText}>Fetching jobs...</Text>
           </View>
         ) : (
-          <FlatList
+          <Animated.FlatList
             data={filteredJobs}
             renderItem={renderItem}
             keyExtractor={item => item.id}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            onScroll={scrollHandler}
+            scrollEventThrottle={16}
+            ListHeaderComponent={
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>
+                        {searchQuery ? `Results for "${searchQuery}"` : "Latest Opportunities"}
+                    </Text>
+                    <Text style={styles.resultCount}>{filteredJobs.length}</Text>
+                </View>
+            }
             ListEmptyComponent={
               <View style={styles.center}>
                 <Text style={styles.emptyText}>No jobs found</Text>
@@ -133,84 +191,64 @@ const JobFinderScreen: React.FC = () => {
   );
 };
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA', // Lighter background for the whole screen
+    backgroundColor: '#FAFAFA', 
   },
   heroContainer: {
-    paddingHorizontal: theme.spacing.l,
+    paddingHorizontal: theme.spacing.m,
     paddingTop: theme.spacing.m,
-    paddingBottom: theme.spacing.l,
-    backgroundColor: '#fff',
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 5,
+    paddingBottom: theme.spacing.s,
+    backgroundColor: '#FAFAFA', // Match bg
     zIndex: 1,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.l,
-  },
-  greetingText: {
-    fontSize: 16,
-    color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xs,
-    fontWeight: '500',
+    alignItems: 'center',
+    marginBottom: theme.spacing.s,
   },
   heroTitle: {
     fontSize: 34,
-    fontWeight: '800',
-    color: theme.colors.text,
-    lineHeight: 40,
+    fontWeight: '800', 
+    color: '#000',
+    letterSpacing: -0.8,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: theme.colors.pastelBlue,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#EAEAEA',
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
-    color: theme.colors.primary,
-    fontWeight: 'bold',
-    fontSize: 18,
+    color: '#333',
+    fontWeight: '700',
+    fontSize: 14,
   },
   content: {
     flex: 1,
-    paddingHorizontal: theme.spacing.l,
-    marginTop: theme.spacing.l,
+    paddingHorizontal: theme.spacing.m,
   },
   sectionHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: theme.spacing.m,
-    paddingHorizontal: theme.spacing.xs,
+    marginTop: theme.spacing.s,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: theme.colors.text,
+    marginRight: 8,
   },
   resultCount: {
     fontSize: 14,
     color: theme.colors.textSecondary,
-    backgroundColor: theme.colors.pastelPurple,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    overflow: 'hidden',
+    fontWeight: '500',
   },
   listContent: {
     paddingBottom: theme.spacing.xl,

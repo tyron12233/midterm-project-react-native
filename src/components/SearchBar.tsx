@@ -29,32 +29,21 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F7F7F9',
-    borderRadius: theme.borderRadius.l,
-    paddingHorizontal: theme.spacing.m,
-    height: 56,
-    // Soft shadow for depth
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: '#EFEFEF',
+    backgroundColor: '#F2F2F7', // Standard iOS search bar background
+    borderRadius: 10, // Standard iOS corner radius (approx)
+    paddingHorizontal: theme.spacing.s + 2,
+    height: 48, // Slightly taller
+    marginHorizontal: 0, // Reset margin
   },
   icon: {
-    marginRight: theme.spacing.s,
-    opacity: 0.5,
+    marginRight: 6,
+    opacity: 0.6,
   },
   input: {
     flex: 1,
     height: '100%',
-    fontSize: 16,
-    fontWeight: '500',
-    color: theme.colors.text,
+    fontSize: 17, // Standard iOS body size
+    color: '#000',
   },
 });
 
