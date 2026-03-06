@@ -15,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Job } from "../types/job";
 import { useNavigation } from "../context/NavigationContext";
 import { useTheme } from "../context/ThemeContext";
+import { theme } from "../styles/theme";
 
 interface ApplicationFormScreenProps {
   job: Job;
@@ -116,7 +117,7 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Apply</Text>
+          <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Apply</Text>
           <View style={styles.closeButton} />
         </View>
 
@@ -249,7 +250,12 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
               />
             </View>
             <Text style={[styles.successTitle, { color: theme.colors.text }]}>Application Submitted!</Text>
-            <Text style={styles.successMessage}>
+            <Text
+              style={[
+                styles.successMessage,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
               Your application for {job.title} at {job.companyName} has been
               submitted successfully.
             </Text>
