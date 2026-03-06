@@ -13,11 +13,13 @@ import SavedJobsScreen from "../screens/SavedJobsScreen";
 import ApplicationFormScreen from "../screens/ApplicationFormScreen";
 import { useSavedJobs } from "../context/SavedJobsContext";
 import { useNavigation } from "../context/NavigationContext";
+import { useTheme } from "../context/ThemeContext";
 
 const AppNavigator = () => {
   const { currentTab, setCurrentTab, modalParams, closeApplicationForm } =
     useNavigation();
   const { savedJobs } = useSavedJobs();
+  const { theme } = useTheme();
   const fadeJobs = useRef(new Animated.Value(1)).current;
   const fadeSaved = useRef(new Animated.Value(0)).current;
 
@@ -38,7 +40,7 @@ const AppNavigator = () => {
   }, [currentTab]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.colors.surface }]}>
       {/* Both screens always mounted — hidden via opacity + pointerEvents */}
       <Animated.View
         style={[styles.screen, { opacity: fadeJobs }]}
@@ -54,21 +56,40 @@ const AppNavigator = () => {
       </Animated.View>
 
       {/* Bottom tab bar */}
-      <View style={styles.tabBar}>
+      <View
+        style={[
+          styles.tabBar,
+          {
+            backgroundColor: theme.colors.tabBar,
+            borderTopColor: theme.colors.border,
+          },
+        ]}
+      >
         <TouchableOpacity
           style={styles.tab}
           onPress={() => setCurrentTab("JobFinder")}
           activeOpacity={0.6}
         >
           <Ionicons
-            name={currentTab === "JobFinder" ? "briefcase" : "briefcase-outline"}
+            name={
+              currentTab === "JobFinder" ? "briefcase" : "briefcase-outline"
+            }
             size={22}
-            color={currentTab === "JobFinder" ? "#007AFF" : "#8E8E93"}
+            color={
+              currentTab === "JobFinder"
+                ? theme.colors.primary
+                : theme.colors.textSecondary
+            }
           />
           <Text
             style={[
               styles.tabLabel,
-              { color: currentTab === "JobFinder" ? "#007AFF" : "#8E8E93" },
+              {
+                color:
+                  currentTab === "JobFinder"
+                    ? theme.colors.primary
+                    : theme.colors.textSecondary,
+              },
             ]}
           >
             Jobs
@@ -82,12 +103,23 @@ const AppNavigator = () => {
         >
           <View>
             <Ionicons
-              name={currentTab === "SavedJobs" ? "bookmark" : "bookmark-outline"}
+              name={
+                currentTab === "SavedJobs" ? "bookmark" : "bookmark-outline"
+              }
               size={22}
-              color={currentTab === "SavedJobs" ? "#007AFF" : "#8E8E93"}
+              color={
+                currentTab === "SavedJobs"
+                  ? theme.colors.primary
+                  : theme.colors.textSecondary
+              }
             />
             {savedJobs.length > 0 && (
-              <View style={styles.badge}>
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: theme.colors.badgeBg },
+                ]}
+              >
                 <Text style={styles.badgeText}>{savedJobs.length}</Text>
               </View>
             )}
@@ -95,7 +127,12 @@ const AppNavigator = () => {
           <Text
             style={[
               styles.tabLabel,
-              { color: currentTab === "SavedJobs" ? "#007AFF" : "#8E8E93" },
+              {
+                color:
+                  currentTab === "SavedJobs"
+                    ? theme.colors.primary
+                    : theme.colors.textSecondary,
+              },
             ]}
           >
             Saved
@@ -125,7 +162,6 @@ const AppNavigator = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FAFAFA",
   },
   screen: {
     ...StyleSheet.absoluteFillObject,
@@ -133,8 +169,6 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: "#FBFBFB",
-    borderTopColor: "#E5E5EA",
     borderTopWidth: 0.5,
     paddingBottom: 22,
     paddingTop: 6,

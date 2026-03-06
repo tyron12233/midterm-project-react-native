@@ -11,47 +11,61 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useSavedJobs } from "../context/SavedJobsContext";
 import { useNavigation } from "../context/NavigationContext";
+import { useTheme } from "../context/ThemeContext";
 import { Job } from "../types/job";
-import { theme } from "../styles/theme";
 
 const SavedJobsScreen: React.FC = () => {
   const { savedJobs, removeJob } = useSavedJobs();
   const { openApplicationForm } = useNavigation();
+  const { theme } = useTheme();
 
   const handleApply = (job: Job) => {
     openApplicationForm({ job, from: "SavedJobs" });
   };
 
   const handleRemove = (job: Job) => {
-    Alert.alert(
-      "Remove Job",
-      `Remove "${job.title}" from your saved jobs?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Remove",
-          style: "destructive",
-          onPress: () => removeJob(job.id),
-        },
-      ],
-    );
+    Alert.alert("Remove Job", `Remove "${job.title}" from your saved jobs?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => removeJob(job.id),
+      },
+    ]);
   };
 
   const renderItem = ({ item }: { item: Job }) => (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.colors.card,
+          borderColor: theme.colors.border,
+        },
+      ]}
+    >
       <View style={styles.cardHeader}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text
+            style={[styles.title, { color: theme.colors.text }]}
+            numberOfLines={2}
+          >
             {item.title}
           </Text>
-          <Text style={styles.company}>{item.companyName}</Text>
+          <Text style={[styles.company, { color: theme.colors.textSecondary }]}>
+            {item.companyName}
+          </Text>
         </View>
         <TouchableOpacity
           onPress={() => handleRemove(item)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.removeIconButton}
         >
-          <Ionicons name="close-circle" size={22} color="#C7C7CC" />
+          <Ionicons
+            name="close-circle"
+            size={22}
+            color={theme.colors.removeIcon}
+          />
         </TouchableOpacity>
       </View>
 
@@ -61,7 +75,11 @@ const SavedJobsScreen: React.FC = () => {
           size={15}
           color={theme.colors.textSecondary}
         />
-        <Text style={styles.detailText}>{item.location || "Remote"}</Text>
+        <Text
+          style={[styles.detailText, { color: theme.colors.textSecondary }]}
+        >
+          {item.location || "Remote"}
+        </Text>
       </View>
 
       <View style={styles.detailRow}>
@@ -70,14 +88,19 @@ const SavedJobsScreen: React.FC = () => {
           size={15}
           color={theme.colors.textSecondary}
         />
-        <Text style={styles.detailText}>
+        <Text
+          style={[styles.detailText, { color: theme.colors.textSecondary }]}
+        >
           {item.salary || "Salary not disclosed"}
         </Text>
       </View>
 
       <View style={styles.actionRow}>
         <TouchableOpacity
-          style={styles.applyButton}
+          style={[
+            styles.applyButton,
+            { backgroundColor: theme.colors.primary },
+          ]}
           onPress={() => handleApply(item)}
           activeOpacity={0.7}
         >
@@ -88,9 +111,14 @@ const SavedJobsScreen: React.FC = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.colors.surface }]}
+      edges={["top"]}
+    >
       <View style={styles.heroContainer}>
-        <Text style={styles.heroTitle}>Saved Jobs</Text>
+        <Text style={[styles.heroTitle, { color: theme.colors.text }]}>
+          Saved Jobs
+        </Text>
       </View>
 
       <View style={styles.content}>
@@ -101,8 +129,15 @@ const SavedJobsScreen: React.FC = () => {
               size={48}
               color={theme.colors.textSecondary}
             />
-            <Text style={styles.emptyTitle}>No saved jobs yet</Text>
-            <Text style={styles.emptySubtitle}>
+            <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>
+              No saved jobs yet
+            </Text>
+            <Text
+              style={[
+                styles.emptySubtitle,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
               Jobs you save will appear here
             </Text>
           </View>
@@ -115,8 +150,19 @@ const SavedJobsScreen: React.FC = () => {
             showsVerticalScrollIndicator={false}
             ListHeaderComponent={
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Your Collection</Text>
-                <Text style={styles.resultCount}>{savedJobs.length}</Text>
+                <Text
+                  style={[styles.sectionTitle, { color: theme.colors.text }]}
+                >
+                  Your Collection
+                </Text>
+                <Text
+                  style={[
+                    styles.resultCount,
+                    { color: theme.colors.textSecondary },
+                  ]}
+                >
+                  {savedJobs.length}
+                </Text>
               </View>
             }
           />
@@ -129,45 +175,40 @@ const SavedJobsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FAFAFA",
   },
   heroContainer: {
-    paddingHorizontal: theme.spacing.m,
-    paddingTop: theme.spacing.m,
-    paddingBottom: theme.spacing.s,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
   heroTitle: {
     fontSize: 34,
     fontWeight: "800",
-    color: "#000",
     letterSpacing: -0.8,
   },
   content: {
     flex: 1,
-    paddingHorizontal: theme.spacing.m,
+    paddingHorizontal: 16,
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: theme.spacing.m,
-    marginTop: theme.spacing.s,
+    marginBottom: 16,
+    marginTop: 8,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: theme.colors.text,
     marginRight: 8,
   },
   resultCount: {
     fontSize: 14,
-    color: theme.colors.textSecondary,
     fontWeight: "500",
   },
   listContent: {
-    paddingBottom: theme.spacing.xl,
+    paddingBottom: 32,
   },
   card: {
-    backgroundColor: theme.colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -177,28 +218,25 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 1,
     borderWidth: 0.5,
-    borderColor: "#E5E5EA",
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: theme.spacing.s,
+    marginBottom: 8,
   },
   titleContainer: {
     flex: 1,
-    marginRight: theme.spacing.s,
+    marginRight: 8,
   },
   title: {
     fontSize: 17,
     fontWeight: "600",
-    color: theme.colors.text,
     marginBottom: 3,
     letterSpacing: -0.2,
   },
   company: {
     fontSize: 14,
-    color: theme.colors.textSecondary,
     fontWeight: "500",
   },
   removeIconButton: {
@@ -212,7 +250,6 @@ const styles = StyleSheet.create({
   },
   detailText: {
     marginLeft: 6,
-    color: theme.colors.textSecondary,
     fontSize: 13,
   },
   actionRow: {
@@ -221,7 +258,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   applyButton: {
-    backgroundColor: theme.colors.primary,
     paddingVertical: 9,
     paddingHorizontal: 20,
     borderRadius: 20,
@@ -239,13 +275,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: "600",
-    color: theme.colors.text,
-    marginTop: theme.spacing.m,
+    marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: theme.colors.textSecondary,
-    marginTop: theme.spacing.xs,
+    marginTop: 4,
   },
 });
 

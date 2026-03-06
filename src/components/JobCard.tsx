@@ -1,8 +1,14 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
-import { Job } from '../types/job';
-import { theme } from '../styles/theme';
-import { Ionicons } from '@expo/vector-icons';
+import React from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Animated,
+} from "react-native";
+import { Job } from "../types/job";
+import { useTheme } from "../context/ThemeContext";
+import { Ionicons } from "@expo/vector-icons";
 
 interface JobCardProps {
   job: Job;
@@ -12,6 +18,7 @@ interface JobCardProps {
 }
 
 const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
+  const { theme } = useTheme();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
   const handleSavePress = () => {
@@ -31,11 +38,26 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
   };
 
   return (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.colors.card,
+          borderColor: theme.colors.border,
+        },
+      ]}
+    >
       <View style={styles.header}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={2}>{job.title}</Text>
-          <Text style={styles.company}>{job.companyName}</Text>
+          <Text
+            style={[styles.title, { color: theme.colors.text }]}
+            numberOfLines={2}
+          >
+            {job.title}
+          </Text>
+          <Text style={[styles.company, { color: theme.colors.textSecondary }]}>
+            {job.companyName}
+          </Text>
         </View>
         <TouchableOpacity
           onPress={handleSavePress}
@@ -46,25 +68,46 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
             <Ionicons
               name={isSaved ? "bookmark" : "bookmark-outline"}
               size={22}
-              color={isSaved ? theme.colors.primary : theme.colors.textSecondary}
+              color={
+                isSaved ? theme.colors.primary : theme.colors.textSecondary
+              }
             />
           </Animated.View>
         </TouchableOpacity>
       </View>
 
       <View style={styles.detailRow}>
-        <Ionicons name="location-outline" size={15} color={theme.colors.textSecondary} />
-        <Text style={styles.detailText}>{job.location || 'Remote'}</Text>
+        <Ionicons
+          name="location-outline"
+          size={15}
+          color={theme.colors.textSecondary}
+        />
+        <Text
+          style={[styles.detailText, { color: theme.colors.textSecondary }]}
+        >
+          {job.location || "Remote"}
+        </Text>
       </View>
 
       <View style={styles.detailRow}>
-        <Ionicons name="cash-outline" size={15} color={theme.colors.textSecondary} />
-        <Text style={styles.detailText}>{job.salary || 'Salary not disclosed'}</Text>
+        <Ionicons
+          name="cash-outline"
+          size={15}
+          color={theme.colors.textSecondary}
+        />
+        <Text
+          style={[styles.detailText, { color: theme.colors.textSecondary }]}
+        >
+          {job.salary || "Salary not disclosed"}
+        </Text>
       </View>
 
       <View style={styles.actionContainer}>
         <TouchableOpacity
-          style={styles.applyButton}
+          style={[
+            styles.applyButton,
+            { backgroundColor: theme.colors.primary },
+          ]}
           onPress={onApply}
           activeOpacity={0.7}
         >
@@ -77,68 +120,62 @@ const JobCard: React.FC<JobCardProps> = ({ job, isSaved, onSave, onApply }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 1,
     borderWidth: 0.5,
-    borderColor: '#E5E5EA',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.s,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 8,
   },
   titleContainer: {
     flex: 1,
-    marginRight: theme.spacing.s,
+    marginRight: 8,
   },
   title: {
     fontSize: 17,
-    fontWeight: '600',
-    color: theme.colors.text,
+    fontWeight: "600",
     marginBottom: 3,
     letterSpacing: -0.2,
   },
   company: {
     fontSize: 14,
-    color: theme.colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   saveIconButton: {
     padding: 4,
     marginTop: -2,
   },
   detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 3,
   },
   detailText: {
     marginLeft: 6,
-    color: theme.colors.textSecondary,
     fontSize: 13,
   },
   actionContainer: {
     marginTop: 14,
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
+    flexDirection: "row",
+    justifyContent: "flex-end",
   },
   applyButton: {
-    backgroundColor: theme.colors.primary,
     paddingVertical: 9,
     paddingHorizontal: 20,
     borderRadius: 20,
   },
   applyText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
     fontSize: 14,
   },
 });

@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Job } from "../types/job";
 import { useNavigation } from "../context/NavigationContext";
-import { theme } from "../styles/theme";
+import { useTheme } from "../context/ThemeContext";
 
 interface ApplicationFormScreenProps {
   job: Job;
@@ -28,6 +28,7 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
   onClose,
 }) => {
   const { setCurrentTab } = useNavigation();
+  const { theme } = useTheme();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -102,13 +103,16 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.colors.surface }]}
+      edges={["top"]}
+    >
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={theme.colors.text} />
           </TouchableOpacity>
@@ -122,16 +126,24 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           keyboardShouldPersistTaps="handled"
         >
           {/* Job Info */}
-          <View style={styles.jobInfo}>
-            <Text style={styles.jobTitle}>{job.title}</Text>
-            <Text style={styles.jobCompany}>{job.companyName}</Text>
+          <View style={[styles.jobInfo, { borderBottomColor: theme.colors.border }]}>
+            <Text style={[styles.jobTitle, { color: theme.colors.text }]}>{job.title}</Text>
+            <Text style={[styles.jobCompany, { color: theme.colors.textSecondary }]}>{job.companyName}</Text>
           </View>
 
           {/* Form */}
           <View style={styles.formGroup}>
-            <Text style={styles.label}>Name</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Name</Text>
             <TextInput
-              style={[styles.input, errors.name && styles.inputError]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.colors.inputBackground,
+                  color: theme.colors.text,
+                  borderColor: theme.colors.border,
+                },
+                errors.name && styles.inputError,
+              ]}
               value={name}
               onChangeText={(v) => updateField("name", setName, v)}
               placeholder="Your full name"
@@ -142,9 +154,17 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           </View>
 
           <View style={styles.formGroup}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Email</Text>
             <TextInput
-              style={[styles.input, errors.email && styles.inputError]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.colors.inputBackground,
+                  color: theme.colors.text,
+                  borderColor: theme.colors.border,
+                },
+                errors.email && styles.inputError,
+              ]}
               value={email}
               onChangeText={(v) => updateField("email", setEmail, v)}
               placeholder="your@email.com"
@@ -158,11 +178,21 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           </View>
 
           <View style={styles.formGroup}>
-            <Text style={styles.label}>Contact Number</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Contact Number</Text>
             <TextInput
-              style={[styles.input, errors.contactNumber && styles.inputError]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.colors.inputBackground,
+                  color: theme.colors.text,
+                  borderColor: theme.colors.border,
+                },
+                errors.contactNumber && styles.inputError,
+              ]}
               value={contactNumber}
-              onChangeText={(v) => updateField("contactNumber", setContactNumber, v)}
+              onChangeText={(v) =>
+                updateField("contactNumber", setContactNumber, v)
+              }
               placeholder="Your contact number"
               placeholderTextColor={theme.colors.textSecondary}
               keyboardType="phone-pad"
@@ -173,9 +203,18 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
           </View>
 
           <View style={styles.formGroup}>
-            <Text style={styles.label}>Why should we hire you?</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Why should we hire you?</Text>
             <TextInput
-              style={[styles.input, styles.textArea, errors.reason && styles.inputError]}
+              style={[
+                styles.input,
+                styles.textArea,
+                {
+                  backgroundColor: theme.colors.inputBackground,
+                  color: theme.colors.text,
+                  borderColor: theme.colors.border,
+                },
+                errors.reason && styles.inputError,
+              ]}
               value={reason}
               onChangeText={(v) => updateField("reason", setReason, v)}
               placeholder="Tell us why you're a great fit..."
@@ -189,7 +228,10 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
             )}
           </View>
 
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+          <TouchableOpacity
+            style={[styles.submitButton, { backgroundColor: theme.colors.primary }]}
+            onPress={handleSubmit}
+          >
             <Text style={styles.submitText}>Submit Application</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -197,8 +239,8 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
 
       {/* Success Modal */}
       <Modal visible={showSuccess} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <View style={[styles.modalOverlay, { backgroundColor: theme.colors.modalOverlay }]}>
+          <View style={[styles.modalContent, { backgroundColor: theme.colors.modalBackground }]}>
             <View style={styles.successIcon}>
               <Ionicons
                 name="checkmark-circle"
@@ -206,13 +248,13 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
                 color={theme.colors.success}
               />
             </View>
-            <Text style={styles.successTitle}>Application Submitted!</Text>
+            <Text style={[styles.successTitle, { color: theme.colors.text }]}>Application Submitted!</Text>
             <Text style={styles.successMessage}>
               Your application for {job.title} at {job.companyName} has been
               submitted successfully.
             </Text>
             <TouchableOpacity
-              style={styles.okayButton}
+              style={[styles.okayButton, { backgroundColor: theme.colors.primary }]}
               onPress={handleDismissSuccess}
             >
               <Text style={styles.okayText}>Okay</Text>
@@ -227,7 +269,6 @@ const ApplicationFormScreen: React.FC<ApplicationFormScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FAFAFA",
   },
   flex: {
     flex: 1,
@@ -239,7 +280,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.m,
     paddingVertical: theme.spacing.s,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#E5E5EA",
   },
   closeButton: {
     width: 40,
@@ -260,7 +300,6 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.l,
     paddingBottom: theme.spacing.m,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#E5E5EA",
   },
   jobTitle: {
     fontSize: 22,
@@ -270,7 +309,6 @@ const styles = StyleSheet.create({
   },
   jobCompany: {
     fontSize: 15,
-    color: theme.colors.textSecondary,
     fontWeight: "500",
   },
   formGroup: {
@@ -279,18 +317,14 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: theme.colors.text,
     marginBottom: theme.spacing.xs + 2,
   },
   input: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 12,
     paddingHorizontal: theme.spacing.m,
     paddingVertical: 14,
     fontSize: 16,
-    color: theme.colors.text,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
   },
   inputError: {
     borderColor: theme.colors.danger,
@@ -306,7 +340,6 @@ const styles = StyleSheet.create({
     paddingTop: 14,
   },
   submitButton: {
-    backgroundColor: theme.colors.primary,
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: "center",
@@ -319,13 +352,11 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: theme.spacing.l,
   },
   modalContent: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: theme.spacing.l,
     alignItems: "center",
@@ -338,7 +369,6 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: theme.colors.text,
     marginBottom: theme.spacing.s,
   },
   successMessage: {
