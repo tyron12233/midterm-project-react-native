@@ -1,13 +1,13 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -26,12 +26,36 @@ const SavedJobsScreen: React.FC = () => {
     navigation.navigate("ApplicationForm", { job, from: "SavedJobs" });
   };
 
+  const FadeInItem = ({ index, children }: { index: number; children: React.ReactNode }) => {
+    const opacity = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(20)).current;
+
+    useEffect(() => {
+      Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 400,
+          delay: index * 80,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 400,
+          delay: index * 80,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, []);
+
+    return (
+      <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+        {children}
+      </Animated.View>
+    );
+  };
+
   const renderItem = ({ item, index }: { item: Job; index: number }) => (
-    <Animated.View
-      entering={FadeInDown.delay(index * 80)
-        .duration(500)
-        .springify()}
-    >
+    <FadeInItem index={index}>
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.titleContainer}>
@@ -78,7 +102,7 @@ const SavedJobsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </Animated.View>
+    </FadeInItem>
   );
 
   return (

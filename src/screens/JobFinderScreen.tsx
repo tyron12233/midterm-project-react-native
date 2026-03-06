@@ -1,14 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Text, ActivityIndicator } from "react-native";
+import React, { useEffect, useState, useRef } from "react";
+import { View, StyleSheet, Text, ActivityIndicator, Animated, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, {
-  useSharedValue,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  interpolate,
-  Extrapolation,
-  FadeInDown,
-} from "react-native-reanimated";
 import { Job } from "../types/job";
 import { fetchJobs } from "../services/jobService";
 import JobCard from "../components/JobCard";
@@ -21,6 +13,34 @@ import { useSavedJobs } from "../context/SavedJobsContext";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+const FadeInItem = ({ index, children }: { index: number; children: React.ReactNode }) => {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 400,
+        delay: index * 80,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 400,
+        delay: index * 80,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
+  return (
+    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+      {children}
+    </Animated.View>
+  );
+};
+
 const JobFinderScreen: React.FC = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
@@ -29,7 +49,7 @@ const JobFinderScreen: React.FC = () => {
 
   const { savedJobIds, toggleSaveJob } = useSavedJobs();
   const navigation = useNavigation<NavigationProp>();
-  const scrollY = useSharedValue(0);
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     loadJobs();
@@ -66,78 +86,55 @@ const JobFinderScreen: React.FC = () => {
     navigation.navigate("ApplicationForm", { job, from: "JobFinder" });
   };
 
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      scrollY.value = event.contentOffset.y;
-    },
+  const headerScale = scrollY.interpolate({
+    inputRange: [0, 50],
+    outputRange: [1, 0.9],
+    extrapolate: 'clamp',
   });
 
-  const headerStyle = useAnimatedStyle(() => {
-    const titleScale = interpolate(
-      scrollY.value,
-      [0, 50],
-      [1, 0.9], // Slightly shrink title
-      Extrapolation.CLAMP,
-    );
-
-    const titleTranslateY = interpolate(
-      scrollY.value,
-      [0, 50],
-      [0, -5],
-      Extrapolation.CLAMP,
-    );
-
-    return {
-      transform: [{ scale: titleScale }, { translateY: titleTranslateY }],
-      opacity: interpolate(
-        scrollY.value,
-        [0, 80],
-        [1, 0.8],
-        Extrapolation.CLAMP,
-      ),
-    };
+  const headerTranslateY = scrollY.interpolate({
+    inputRange: [0, 50],
+    outputRange: [0, -5],
+    extrapolate: 'clamp',
   });
 
-  const searchBarStyle = useAnimatedStyle(() => {
-    const translateY = interpolate(
-      scrollY.value,
-      [0, 100],
-      [0, -10],
-      Extrapolation.CLAMP,
-    );
+  const headerOpacity = scrollY.interpolate({
+    inputRange: [0, 80],
+    outputRange: [1, 0.8],
+    extrapolate: 'clamp',
+  });
 
-    return {
-      transform: [{ translateY }],
-    };
+  const searchTranslateY = scrollY.interpolate({
+    inputRange: [0, 100],
+    outputRange: [0, -10],
+    extrapolate: 'clamp',
   });
 
   const renderItem = ({ item, index }: { item: Job; index: number }) => (
-    <Animated.View
-      entering={FadeInDown.delay(index * 100)
-        .duration(600)
-        .springify()}
-    >
+    <FadeInItem index={index}>
       <JobCard
         job={item}
         isSaved={savedJobIds.has(item.id)}
         onSave={() => handleSave(item)}
         onApply={() => handleApply(item)}
       />
-    </Animated.View>
+    </FadeInItem>
   );
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <Animated.View style={[styles.heroContainer, headerStyle]}>
+      <Animated.View style={[styles.heroContainer, {
+        transform: [{ scale: headerScale }, { translateY: headerTranslateY }],
+        opacity: headerOpacity,
+      }]}>
         <View style={styles.headerRow}>
           <Text style={styles.heroTitle}>Jobs</Text>
-          {/* Minimal Avatar */}
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>JD</Text>
           </View>
         </View>
 
-        <Animated.View style={searchBarStyle}>
+        <Animated.View style={{ transform: [{ translateY: searchTranslateY }] }}>
           <SearchBar value={searchQuery} onChangeText={handleSearch} />
         </Animated.View>
       </Animated.View>
@@ -149,13 +146,16 @@ const JobFinderScreen: React.FC = () => {
             <Text style={styles.loadingText}>Fetching jobs...</Text>
           </View>
         ) : (
-          <Animated.FlatList
+          <FlatList
             data={filteredJobs}
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            onScroll={scrollHandler}
+            onScroll={Animated.event(
+              [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+              { useNativeDriver: true }
+            )}
             scrollEventThrottle={16}
             ListHeaderComponent={
               <View style={styles.sectionHeader}>
