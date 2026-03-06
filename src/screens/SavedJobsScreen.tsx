@@ -26,7 +26,13 @@ const SavedJobsScreen: React.FC = () => {
     navigation.navigate("ApplicationForm", { job, from: "SavedJobs" });
   };
 
-  const FadeInItem = ({ index, children }: { index: number; children: React.ReactNode }) => {
+  const FadeInItem = ({
+    index,
+    children,
+  }: {
+    index: number;
+    children: React.ReactNode;
+  }) => {
     const opacity = useRef(new Animated.Value(0)).current;
     const translateY = useRef(new Animated.Value(20)).current;
 
